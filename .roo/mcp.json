@@ -1,0 +1,34 @@
+{
+	"mcpServers": {
+		"shadowcoach-intervals": {
+			"type": "stdio",
+			"command": "uv",
+			"args": [
+				"run",
+				"--project",
+				"C:\\myvibe\\projects\\training",
+				"python",
+				"C:\\myvibe\\projects\\training\\scripts\\intervals_mcp.py"
+			],
+			"disabled": false,
+			"alwaysAllow": [
+				"intervals_api_request",
+				"get_activities"
+			]
+		},
+		"intervals-official": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"mcp-remote",
+				"https://mcp.intervals.icu/mcp"
+			],
+			"disabled": false,
+			"alwaysAllow": [
+				"get_orientation",
+				"get_plan"
+			]
+		}
+	}
+}

@@ -1,5 +1,9 @@
 {
   "servers": {
+    "intervals-official": {
+      "type": "http",
+      "url": "https://mcp.intervals.icu/mcp"
+    },
     "shadowcoach-intervals": {
       "type": "stdio",
       "command": "uv",

@@ -1,10 +1,50 @@
 # ShadowCoach
 
-ShadowCoach verbindet VS Code über einen lokalen MCP-Server mit der
-Intervals.icu-REST-API. So kann der ausgewählte KI-Assistent Trainings- und
-Wellnessdaten auf Anfrage abrufen und auswerten.
+ShadowCoach verbindet VS Code mit Intervals.icu. So kann der ausgewählte
+KI-Assistent Trainings- und Wellnessdaten auf Anfrage abrufen und auswerten.
+Es gibt zwei MCP-Server:
 
-## Was ShadowCoach kann
+| Server | Art | Anmeldung | Verwendung |
+| --- | --- | --- | --- |
+| `intervals-official` | Remote (`https://mcp.intervals.icu/mcp`) | OAuth im Browser, kein API-Key | Standard für Analysen, Kalender, Bibliothek, Einstellungen |
+| `shadowcoach-intervals` | Lokal (`scripts/intervals_mcp.py`) | API-Key in `.env` | Fallback, nur Lesen plus allgemeiner REST-Aufruf |
+
+## Offizieller Intervals MCP Connector (empfohlen)
+
+Voraussetzung: Intervals.icu-Supporter-Plan. Der Connector läuft bei
+Intervals.icu; es muss nichts installiert und kein API-Key kopiert werden.
+
+1. Repository in VS Code öffnen. Der Server `intervals-official` ist nur in
+   `.vscode/mcp.json` eingetragen. In `.mcp.json` steht er bewusst nicht, weil
+   VS Code diese Datei ebenfalls einliest und den Server sonst doppelt anzeigt.
+   Andere MCP-Clients tragen `https://mcp.intervals.icu/mcp` selbst als
+   HTTP-Server ein.
+2. In VS Code `MCP: List Servers` öffnen, `intervals-official` starten und die
+   Anmeldung bei Intervals.icu im Browser bestätigen. Dabei wird der Zugriff auf
+   Aktivitäten, Wellness, Kalender, Einstellungen und Workout-Bibliothek
+   freigegeben.
+3. Im Chat Werkzeuge des Servers aktivieren und eine Frage stellen, zum Beispiel
+   „Gib mir mein Morning-Check-in“ oder „Analysiere meine Workouts von Oktober
+   und November“.
+4. Nach Releases mit neuen Werkzeugen oder Berechtigungen einmal neu verbinden
+   (Hinweise im [Release-Log](https://www.intervals.icu/connector/)).
+
+Hinweise:
+
+- Der Connector kann auch ändern (Kalender, Aktivitäten, Einstellungen,
+  Bibliothek, Saison). Löschen, Einstellungen und Sammeländerungen bestätigt
+  der Connector selbst; zusätzlich gelten die Regeln in [`AGENTS.md`](AGENTS.md).
+- Aus Strava importierte Aktivitäten liefern nur das Datum.
+- Der Connector liefert Intervals.icu-Zahlen; die Interpretation stammt vom
+  Assistenten.
+- Nicht unterstützt: Plan-vs-Ist-Vergleich Schritt für Schritt, Kilometer-Splits
+  und Trainingspläne lesen.
+
+## Lokaler Server `shadowcoach-intervals` (Fallback)
+
+Der lokale Server verbindet VS Code über die Intervals.icu-REST-API.
+
+### Was er kann
 
 Der Server bietet drei Werkzeuge:
 
@@ -27,7 +67,7 @@ verfügbaren Kennzahlen hängen von den gelieferten API-Feldern ab. Zum Beispiel
 sind Aktivitätsname und RPE derzeit nicht in der Feld-Auswahl von
 `get_activities`; sie können über den allgemeinen REST-Aufruf abgefragt werden.
 
-## Einrichtung
+### Einrichtung
 
 Voraussetzungen: Python 3.11 oder neuer und [`uv`](https://docs.astral.sh/uv/)
 im `PATH`.
@@ -51,12 +91,15 @@ im `PATH`.
 
 ## Sicherheit und Datenschutz
 
-- Der Server kommuniziert per HTTPS mit `https://intervals.icu/api/v1`.
+- Der lokale Server kommuniziert per HTTPS mit `https://intervals.icu/api/v1`.
 - API-Key und Athlete-ID bleiben in der lokalen, ignorierten `.env`.
 - API-Antworten werden an den in VS Code ausgewählten KI-Assistenten
   weitergegeben. Lokale Serverausführung bedeutet nicht automatisch lokale
   Modellverarbeitung.
-- `intervals_api_request` kann mit den Methoden GET, POST, PUT, PATCH, DELETE,
+- Der offizielle Connector sendet Daten an den in VS Code gewählten Assistenten
+  und dessen Anbieter. Die Verbindung kann in Intervals.icu unter Settings →
+  Connected apps getrennt werden.
+- `intervals_api_request` (lokaler Server) kann mit den Methoden GET, POST, PUT, PATCH, DELETE,
   HEAD und OPTIONS Daten lesen oder ändern. **Jede Anfrage außer GET erfordert
   eine ausdrückliche Bestätigung**; ohne MCP-Elicitation wird sie abgebrochen.
   Prüfe Methode, Ziel, Parameter und Nutzdaten sorgfältig.
